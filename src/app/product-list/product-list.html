@@ -4,10 +4,10 @@
     <h1 class="text-2xl font-bold mb-4">🛒 Product List</h1>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-      @for(item of products;track item.id) {
+      @for(item of products(); track item.id) {
           <cart-item
-          [product]="item"
-          (addToCart)="handleAdd($event)">
+            [product]="item"
+            (toggleCart)="handleToggleCart($event)">
           </cart-item>
        }
     </div>
@@ -17,8 +17,8 @@
   <div class="w-72">
     <div class="sticky top-6 p-4 border rounded-lg bg-gray-100 shadow">
       <h2 class="font-semibold mb-3">🛍️ Cart Summary</h2>
-      <p>Total Items: {{ cart.length }}</p>
-      <p>Total Cost: ₱{{ getTotalCost() }}</p>
+      <p>Total Items: {{ totalItems() }}</p>
+      <p>Total Cost: ₱{{ totalCost() }}</p>
     </div>
   </div>
 </div>

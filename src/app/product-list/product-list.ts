@@ -1,24 +1,40 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { CartItem } from './cart-item/cart-item';
-import { PRODUCTS } from './products';
+import { Product, PRODUCTS } from './products';
 
 @Component({
   selector: 'product-list',
   imports: [CartItem],
   templateUrl: './product-list.html',
-  styleUrl: './product-list.scss'
+  styleUrl: './product-list.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProductList {
-  products = PRODUCTS;
+  products = signal<Product[]>(PRODUCTS);
+  cart = signal<Product[]>([]);
 
-  cart: { id: number; name: string; price: number }[] = [];
+  totalItems = computed(() => this.cart().length);
+  totalCost = computed(() => this.cart().reduce((sum: number, p: Product) => sum + p.price, 0));
 
-  handleAdd(product: { id: number; name: string; price: number }) {
-    this.cart = [...this.cart, product];
-    console.log('Cart updated:', this.cart);
-  }
+  handleToggleCart(product: Product) {
+    this.products.update((currentProducts: Product[]) => {
+      const productToUpdate = currentProducts.find((p: Product) => p.id === product.id);
+      
+      if (!productToUpdate) {
+        return currentProducts;
+      }
 
-  getTotalCost(): number {
-    return this.cart.reduce((sum, p) => sum + p.price, 0);
+      productToUpdate.isAdded = !productToUpdate.isAdded;
+
+      if (productToUpdate.isAdded) {
+        this.cart.update((cart: Product[]) => [...cart, productToUpdate]);
+      } else {
+        this.cart.update((cart: Product[]) => cart.filter((item: Product) => item.id !== productToUpdate.id));
+      }
+      
+      console.log('Cart updated:', this.cart());
+
+      return [...currentProducts];
+    });
   }
 }

@@ -1,11 +1,15 @@
-<div class="flex flex-col justify-between border p-4 rounded-xl shadow h-44" [class.bg-lime-200]="product.isAdded">
+<div class="flex flex-col justify-between border p-4 rounded-xl shadow h-44" [class.bg-lime-200]="product().isAdded">
   <div class="flex-1">
-    <p class="font-medium text-gray-800 line-clamp-2">{{ product.name }}</p>
-    <p class="text-gray-600">₱{{ product.price }}</p>
+    <p class="font-medium text-gray-800 line-clamp-2">{{ product().name }}</p>
+    <p class="text-gray-600">₱{{ product().price }}</p>
   </div>
   <button
-    (click)="addToCart.emit(product)"
-    class="mt-2 bg-blue-500 text-white px-3 py-1 rounded-lg hover:bg-blue-600">
-    Add
+    (click)="toggleCart.emit(product())"
+    class="mt-2 text-white px-3 py-1 rounded-lg"
+    [class.bg-red-500]="product().isAdded"
+    [class.hover:bg-red-600]="product().isAdded"
+    [class.bg-blue-500]="!product().isAdded"
+    [class.hover:bg-blue-600]="!product().isAdded">
+    {{ product().isAdded ? 'Remove' : 'Add' }}
   </button>
 </div>
